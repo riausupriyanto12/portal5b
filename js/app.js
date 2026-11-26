@@ -184,8 +184,8 @@ function confirmBox(o) {
       body: '<p style="margin:0;color:var(--text-2)">' + o.msg + '</p>' + (o.typed ? '<div class="field" style="margin-top:14px"><label>Ketik <b>' + esc(o.typed) + '</b> untuk melanjutkan</label><input class="input" id="cfTyped" autocomplete="off"></div>' : ''),
       foot: '<button type="button" class="btn btn-ghost" data-act="cf-no">Batal</button><button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-act="cf-yes"' + (o.typed ? ' disabled' : '') + '>' + esc(o.ok || 'Ya, lanjutkan') + '</button>',
       onOpen: m => {
-        $('[data-act=cf-yes]', m).onclick = () => { closeModal(); fin(true); };
-        $('[data-act=cf-no]', m).onclick = () => { closeModal(); fin(false); };
+        $('[data-act=cf-yes]', m).onclick = () => { fin(true); closeModal(); };   // fin(true) HARUS lebih dulu: closeModal() memicu onClose → fin(false)
+        $('[data-act=cf-no]', m).onclick = () => { fin(false); closeModal(); };
         if (o.typed) $('#cfTyped').oninput = e => { $('[data-act=cf-yes]', m).disabled = e.target.value.trim().toUpperCase() !== o.typed.toUpperCase(); };
       },
       onClose: () => fin(false)
@@ -332,10 +332,10 @@ function flush() {
   return S.flushP;
 }
 /** Muat ulang data penuh dari server (sumber kebenaran). */
-async function resync(diam) {
+async function resync(diam, paksa) {
   if (!S.token) return;
   try {
-    const r = await rpc('apiBootstrap', S.token, '');
+    const r = await rpc('apiBootstrap', S.token, '', !!paksa);
     if (r.success && r.data && !r.data.tidakBerubah) { adopt(r.data); persist(); touchAll(); applyBranding(); }
   } catch (e) { if (!diam) toast('err', 'Tidak dapat memuat ulang data', 'Periksa koneksi internet Anda.'); }
 }
@@ -1031,7 +1031,7 @@ VIEWS.profil = function () {
   if (fid && !S.img[fid]) getImg(fid).then(u => { if (u && S.view === 'profil') renderView('profil'); });
   const foto = fid && S.img[fid] ? '<img src="' + S.img[fid] + '" alt="Foto bersama kelas" style="width:100%;display:block">' : '<div class="kosong">' + ic('image', 'lg') + '<p>Belum ada foto bersama.</p></div>';
   return hero('Tentang kelas', 'Profil Kelas ' + esc(id.NamaKelas || '5B'), esc(id.NamaSekolah || '') + ' • TA ' + esc(id.TahunAjaran || ''), st ? btn('edit-profil', 'Ubah Profil', 'edit', 'btn-primary') : '') +
-    '<div class="grid g-main"><div><div class="foto-box">' + foto + '</div>' + (st ? '<div class="foto-act" style="display:flex;gap:8px;margin-top:10px">' + btn('up-foto', 'Unggah Foto', 'upload', 'btn-soft btn-sm') + (fid ? btn('del-foto', 'Hapus Foto', 'trash', 'btn-danger btn-sm') : '') + '</div>' : '') + '</div>' +
+    '<div class="grid g-main"><div class="card" style="padding:18px"><div class="sec-head" style="margin:0 0 14px"><h2 style="font-size:18px">' + ic('image') + ' Foto Bersama Kelas</h2>' + (st ? '<div class="foto-act">' + btn('up-foto', fid ? 'Ganti Foto' : 'Unggah Foto', 'upload', 'btn-soft btn-sm') + (fid ? btn('del-foto', 'Hapus', 'trash', 'btn-danger btn-sm') : '') + '</div>' : '') + '</div><div class="foto-box">' + foto + '</div></div>' +
     '<div class="stack"><div class="card"><div class="eyebrow">Guru Kelas</div><h3 style="margin:6px 0 2px">' + esc(p.NamaGuru || '-') + '</h3><small class="help">NIP: ' + esc(p.NIP || '-') + '</small></div>' + stat('Jumlah Murid Aktif', 'users', jml, 'Siswa', '') + '</div></div>' +
     '<div class="sec-head" style="margin-top:28px"><h2>' + ic('shield') + ' Kesepakatan Kelas</h2></div><div class="grid g3">' +
     (k.length ? k.map((x, i) => '<div class="card pilar hover"><span class="no">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(x.judul) + '</h3><p>' + esc(x.isi) + '</p></div>').join('') : '<div class="card">' + kosong('Belum ada kesepakatan kelas.', 'shield') + '</div>') + '</div>';
@@ -1065,7 +1065,7 @@ VIEWS.identitas = function () {
   const st = isStaff(), id = D().identitas || {};
   const logoHtml2 = S.logo ? '<img src="' + S.logo + '" alt="Logo" style="max-width:100%;max-height:100%">' : ic('cap', 'lg');
   return hero('Pengaturan', 'Identitas Aplikasi', 'Nama sekolah, kelas, semester, tahun ajaran, dan logo yang tampil di seluruh portal.', st ? btn('edit-identitas', 'Ubah Identitas', 'edit', 'btn-primary') : '') +
-    '<div class="grid g-main"><div class="card"><div class="kv"><div><span>Nama sekolah</span><b>' + esc(id.NamaSekolah || '-') + '</b></div><div><span>Nama kelas</span><b>' + esc(id.NamaKelas || '-') + '</b></div><div><span>Semester</span><b>' + esc(id.Semester || '-') + '</b></div><div><span>Tahun ajaran</span><b>' + esc(id.TahunAjaran || '-') + '</b></div></div></div>' +
+    '<div class="grid g-main"><div class="card"><div class="eyebrow" style="margin-bottom:12px">Data Sekolah & Kelas</div><dl class="kv">' + [['Nama sekolah', id.NamaSekolah], ['Nama kelas', id.NamaKelas], ['Semester', id.Semester], ['Tahun ajaran', id.TahunAjaran]].map(x => '<dt>' + x[0] + '</dt><dd>' + esc(x[1] || '-') + '</dd>').join('') + '</dl></div>' +
     '<div class="card"><div class="eyebrow">Logo sekolah</div><div class="logo-prev" style="margin:12px 0;width:110px;height:110px;display:grid;place-items:center;border-radius:20px;background:var(--surface-2);border:1px solid var(--line-strong)">' + logoHtml2 + '</div>' +
     (st ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + btn('up-logo', S.logo ? 'Ganti Logo' : 'Unggah Logo', 'upload', 'btn-soft btn-sm') + (id.LogoID ? btn('del-logo', 'Hapus', 'trash', 'btn-danger btn-sm') : '') + '</div><small class="help">PNG/JPG/WebP — otomatis diperkecil.</small>' : '') + '</div></div>';
 };
@@ -1259,6 +1259,11 @@ $('#btnLogout').addEventListener('click', async () => {
   forceLogout('');
 });
 $('#btnBurger').addEventListener('click', openSidebar);
+$('#btnRefresh').addEventListener('click', async e => {
+  const b = e.currentTarget; if (b.disabled) return; b.disabled = true; b.classList.add('spin');
+  try { await flush(); await resync(false, true); toast('ok', 'Data diperbarui', 'Sesuai isi database terbaru.'); }
+  finally { b.disabled = false; b.classList.remove('spin'); }
+});
 $('#sbScrim').addEventListener('click', closeSidebar);
 $('#btnSandi').addEventListener('click', () => openGantiSandi(false));
 setInterval(() => { if (document.visibilityState === 'visible') segarkan(); }, 90000);

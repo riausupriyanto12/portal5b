@@ -309,12 +309,15 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .foto-box { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface-2); min-height: 200px; position: relative; display: grid; place-items: center; }
 .foto-box img { width: 100%; max-height: 460px; object-fit: cover; display: block; }
 .foto-box .ph { color: var(--text-3); text-align: center; padding: 40px 16px; }
-.foto-act { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+.foto-act { display: flex; gap: 8px; flex-wrap: wrap; }
 .logo-prev { width: 128px; height: 128px; border-radius: 28px; background: var(--surface-2); border: 1px solid var(--line-strong); display: grid; place-items: center; overflow: hidden; color: var(--text-3); }
 .logo-prev img { width: 100%; height: 100%; object-fit: contain; }
-.kv { display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px; }
-.kv dt { color: var(--text-2); }
-.kv dd { margin: 0; font-weight: 600; }
+.kv { display: grid; grid-template-columns: minmax(120px, 170px) 1fr; margin: 0; font-size: 14.5px; }
+.kv dt, .kv dd { padding: 13px 0; border-top: 1px solid var(--line); }
+.kv dt:first-of-type, .kv dt:first-of-type + dd { border-top: 0; }
+.kv dt { color: var(--text-2); padding-right: 16px; }
+.kv dd { margin: 0; font: 600 15px var(--f-head); overflow-wrap: anywhere; }
+#btnRefresh.spin svg { animation: spin .7s linear infinite; }
 
 /* ── Modal ── */
 .modal-bg { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 16px; background: var(--overlay); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .15s; }
@@ -391,8 +394,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .tools .grow { min-width: 100%; }
   .tools select.input { flex: 1; min-width: 0; }
   .cards { grid-template-columns: 1fr; }
-  .kv { grid-template-columns: 1fr; gap: 2px 0; }
-  .kv dd { margin-bottom: 8px; }
+  .kv { grid-template-columns: 1fr; }
+  .kv dt { padding: 12px 0 0; border-top: 1px solid var(--line); }
+  .kv dd { padding: 2px 0 12px; border-top: 0; }
+  .kv dt:first-of-type { border-top: 0; padding-top: 0; }
   .modal-bg { align-items: end; padding: 0; }
   .modal, .modal.sm, .modal.lg { max-width: none; border-radius: 28px 28px 0 0; max-height: 94dvh; }
   .m-foot { padding-bottom: calc(16px + var(--safe-b)); }
