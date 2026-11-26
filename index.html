@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0D1F18">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+  <title>Portal Belajar Kelas 5B — SD Negeri Gebang 04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    // Terapkan tema sebelum render pertama agar tidak berkedip
+    try { var t = localStorage.getItem('p5b_theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="boot"><div class="orb" role="status" aria-label="Memuat aplikasi"></div></div>
+
+  <!-- ═════ LAYAR MASUK ═════ -->
+  <section id="loginView" class="login-wrap hide">
+    <form class="login-card" id="loginForm" autocomplete="on" novalidate>
+      <div class="login-logo" id="loginLogo"></div>
+      <h1 id="loginTitle">Portal Belajar 5B</h1>
+      <p class="sub" id="loginSub">SD Negeri Gebang 04</p>
+      <div class="field">
+        <label for="lgUser">Username</label>
+        <div class="input-icon"><span data-ic="user"></span>
+          <input class="input" id="lgUser" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Nama lengkap murid atau username" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="lgPass">Password</label>
+        <div class="input-icon"><span data-ic="lock"></span>
+          <input class="input" id="lgPass" name="password" type="password" autocomplete="current-password" placeholder="Murid: gunakan NISN" required style="padding-right:52px">
+          <button type="button" class="pw-toggle" id="lgEye" aria-label="Tampilkan password"><span data-ic="eye"></span></button>
+        </div>
+      </div>
+      <div class="errtxt hide" id="lgErr" role="alert" style="margin-bottom:10px"></div>
+      <button class="btn btn-primary btn-wide" id="lgBtn" type="submit"><span data-ic="login"></span> Masuk</button>
+      <p class="login-note">Murid masuk dengan <b>nama lengkap (huruf kapital)</b> dan <b>NISN</b>. Orang tua memakai akun murid.</p>
+    </form>
+  </section>
+
+  <!-- ═════ APLIKASI ═════ -->
+  <div class="app hide" id="appView">
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="sb-head">
+        <div class="sb-logo" id="sbLogo"></div>
+        <div><b id="sbSchool">SDN Gebang 04</b><span id="sbClass">Kelas 5B Portal Belajar</span></div>
+      </div>
+      <ul class="sb-nav" id="sbNav"></ul>
+      <div class="sb-foot">
+        <div class="sb-user">
+          <div class="avatar" id="sbAvatar">?</div>
+          <div><b id="sbName">-</b><span class="role-tag" id="sbRole">-</span></div>
+        </div>
+        <div class="sb-actions">
+          <button id="btnSandi" type="button" title="Ganti kata sandi"><span data-ic="key"></span><span>Sandi</span></button>
+          <button id="btnLogout" type="button"><span data-ic="logout"></span><span>Keluar</span></button>
+          <span style="opacity:.6">v3.0</span>
+        </div>
+      </div>
+    </aside>
+    <div class="sb-scrim" id="sbScrim"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn burger" id="btnBurger" aria-label="Buka menu"><span data-ic="menu"></span></button>
+        <div class="crumb"><b>Portal 5B</b><span class="cr-extra">/</span><span id="crumbPage">Beranda</span></div>
+        <div class="top-sp"></div>
+        <span class="top-pill hide-m"><i class="dot"></i><span id="topSem">Kelas 5B</span></span>
+        <span class="top-pill hide-m"><span data-ic="calendar" class="sm"></span><span id="topDate"></span></span>
+        <span class="sync" id="syncPill" title="Status sinkronisasi"><i></i><span id="syncTxt">Tersinkron</span></span>
+        <button class="icon-btn" id="btnTheme" aria-label="Ganti tema"><span data-ic="moon"></span></button>
+      </header>
+
+      <main class="content" id="content">
+        <section class="view" id="v-beranda"></section>
+        <section class="view" id="v-profil"></section>
+        <section class="view" id="v-murid"></section>
+        <section class="view" id="v-materi"></section>
+        <section class="view" id="v-tugas"></section>
+        <section class="view" id="v-ujian"></section>
+        <section class="view" id="v-nilai"></section>
+        <section class="view" id="v-pengumuman"></section>
+        <section class="view" id="v-identitas"></section>
+        <section class="view" id="v-pengguna"></section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Menu cepat"></nav>
+  </div>
+
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
