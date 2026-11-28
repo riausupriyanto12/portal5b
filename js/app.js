@@ -210,9 +210,16 @@ function loadScript(src) {
   });
 }
 loadScript.c = {};
+/** Buka tautan di tab baru. Memakai <a rel="noopener"> (bukan window.open + 'noopener', yang SELALU mengembalikan null
+ *  sehingga dulu dikira "diblokir" dan memunculkan pop-up palsu walau tab sebenarnya sudah terbuka). */
 function openLink(url) {
-  const w = window.open(url, '_blank', 'noopener');
-  if (!w) openModal({ title: 'Buka tautan', icon: 'link', size: 'sm', body: '<p style="margin-top:0">Peramban memblokir jendela baru. Ketuk tautan di bawah:</p><a class="btn btn-primary btn-wide" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '">' + ic('external') + ' Buka sekarang</a>' });
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+/** Cadangan hanya bila tab benar-benar tidak bisa dibuka (mis. pemblokir pop-up pada tautan yang baru diambil dari server). */
+function tautanManual(url) {
+  openModal({ title: 'Buka tautan', icon: 'link', size: 'sm', body: '<p style="margin-top:0">Tautan siap. Ketuk tombol di bawah untuk membukanya:</p><a class="btn btn-primary btn-wide" target="_blank" rel="noopener noreferrer" href="' + esc(url) + '" data-act="modal-x">' + ic('external') + ' Buka sekarang</a>' });
 }
 
 /* ── Selektor data ── */
@@ -614,7 +621,7 @@ async function bukaTautan(jenis, id, el) {
   try {
     const r = await rpc('apiBukaTautan', S.token, jenis, id);
     if (!r.success) { if (w) w.close(); return toast('err', 'Tautan tidak dapat dibuka', r.message); }
-    if (w) { try { w.opener = null; } catch (e) { /* abaikan */ } w.location.href = r.data.url; } else openLink(r.data.url);
+    if (w) { try { w.opener = null; } catch (e) { /* abaikan */ } w.location.replace(r.data.url); } else tautanManual(r.data.url);
   } catch (e) { if (w) w.close(); toast('err', 'Tidak dapat terhubung ke server', 'Coba lagi sebentar.'); }
   finally { if (el) el.disabled = false; }
 }
